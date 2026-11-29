@@ -42,6 +42,17 @@ null-returning behavior.
 Successful responses are not retried to check data freshness. See
 [Data consistency](data-consistency.md) for reading lists and counts after writes.
 
+## 401 responses not caused by credentials
+
+A 401 usually means the API key or access token is invalid, expired, or revoked,
+but Kit also returns 401 when the account's plan does not include a feature. For
+example, `kit.webhookEndpoints` methods return 401 on the free Kit plan even
+though other requests with the same credentials succeed. The SDK's 401 message
+names both possibilities, and webhook endpoint failures add a plan hint. If other
+requests succeed with the same credentials, check the account's plan before
+rotating keys. Retrying cannot succeed. See
+[Kit's webhook errors](https://developers.kit.com/webhooks/errors).
+
 ## Email stats retention errors
 
 Starting October 15, 2026, requests for broadcast stats or explicit stats date

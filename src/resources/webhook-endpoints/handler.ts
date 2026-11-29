@@ -17,6 +17,16 @@ import type {
   UpdateWebhookEndpointParams,
 } from "./types";
 
+/**
+ * Signed webhook endpoints (`/v4/webhook_endpoints`).
+ *
+ * Webhook endpoints require a paid Kit plan. On the free plan, Kit rejects every
+ * endpoint request with HTTP 401 even when the API key or access token is valid;
+ * the legacy `kit.webhooks` methods remain available there. Kit returns 404 when
+ * webhooks are turned off for the account.
+ *
+ * @see https://developers.kit.com/webhooks/errors
+ */
 export class WebhookEndpointsHandler {
   constructor(private api: Kit) {}
 
@@ -24,6 +34,8 @@ export class WebhookEndpointsHandler {
    * List an endpoint's deliveries, newest first, within the 30-day retention window.
    * OAuth can access only endpoints created by its app; API keys can access all
    * endpoints on the account. Rejects with ApiError for missing or inaccessible endpoints.
+   * Requires a paid Kit plan: free plans receive a 401 ApiError even with valid
+   * credentials. See https://developers.kit.com/webhooks/errors.
    * @see https://developers.kit.com/api-reference/webhooks/list-webhook-deliveries
    */
   public async listDeliveries(
@@ -47,6 +59,8 @@ export class WebhookEndpointsHandler {
    * Get delivery metadata and attempts; payload is omitted unless requested.
    * Rejects with ApiError for missing, expired, mismatched, or inaccessible deliveries.
    * OAuth visibility is limited to endpoints created by the current app.
+   * Requires a paid Kit plan: free plans receive a 401 ApiError even with valid
+   * credentials. See https://developers.kit.com/webhooks/errors.
    * @see https://developers.kit.com/api-reference/webhooks/get-webhook-delivery-details
    */
   public async getDelivery(
@@ -74,6 +88,8 @@ export class WebhookEndpointsHandler {
    * @returns Endpoint metadata.
    * @throws {ApiError} If Kit returns an unsuccessful HTTP response.
    *
+   * Requires a paid Kit plan: free plans receive a 401 ApiError even with valid
+   * credentials. See https://developers.kit.com/webhooks/errors.
    * @see {@link https://developers.kit.com/api-reference/webhooks/revoke-the-previous-webhook-endpoint-secret}
    */
   public async revokePreviousSecret(
@@ -98,6 +114,8 @@ export class WebhookEndpointsHandler {
    * @returns The rotated endpoint.
    * @throws {ApiError} If Kit returns an unsuccessful HTTP response.
    *
+   * Requires a paid Kit plan: free plans receive a 401 ApiError even with valid
+   * credentials. See https://developers.kit.com/webhooks/errors.
    * @see {@link https://developers.kit.com/api-reference/webhooks/rotate-a-webhook-endpoint-secret}
    */
   public async rotateSecret(
@@ -123,6 +141,8 @@ export class WebhookEndpointsHandler {
    * @returns Resolves without a value on success.
    * @throws {ApiError} If Kit returns an unsuccessful HTTP response.
    *
+   * Requires a paid Kit plan: free plans receive a 401 ApiError even with valid
+   * credentials. See https://developers.kit.com/webhooks/errors.
    * @see {@link https://developers.kit.com/api-reference/webhooks/delete-a-webhook-endpoint}
    */
   public async delete(id: number, options?: RequestOptions): Promise<void> {
@@ -141,6 +161,8 @@ export class WebhookEndpointsHandler {
    * @returns The updated endpoint.
    * @throws {ApiError} If Kit returns an unsuccessful HTTP response.
    *
+   * Requires a paid Kit plan: free plans receive a 401 ApiError even with valid
+   * credentials. See https://developers.kit.com/webhooks/errors.
    * @see {@link https://developers.kit.com/api-reference/webhooks/update-a-webhook-endpoint}
    */
   public async update(
@@ -164,6 +186,8 @@ export class WebhookEndpointsHandler {
    * @param params - Delivery URL, events, and optional name and description.
    * @param options - Optional request controls, including cancellation.
    * @returns The created endpoint and its signing secret, which must be saved.
+   * Requires a paid Kit plan: free plans receive a 401 ApiError even with valid
+   * credentials. See https://developers.kit.com/webhooks/errors.
    * @see {@link https://developers.kit.com/api-reference/webhooks/create-a-webhook-endpoint}
    */
   public async create(
@@ -185,6 +209,8 @@ export class WebhookEndpointsHandler {
    * @returns The endpoint.
    * @throws {ApiError} If Kit returns an unsuccessful HTTP response.
    *
+   * Requires a paid Kit plan: free plans receive a 401 ApiError even with valid
+   * credentials. See https://developers.kit.com/webhooks/errors.
    * @see {@link https://developers.kit.com/api-reference/webhooks/get-a-webhook-endpoint}
    */
   public async get(
@@ -204,6 +230,8 @@ export class WebhookEndpointsHandler {
    * @param params - Optional pagination and status parameters.
    * @param options - Optional request controls, including cancellation.
    * @returns A page of webhook endpoint metadata, without signing secrets.
+   * Requires a paid Kit plan: free plans receive a 401 ApiError even with valid
+   * credentials. See https://developers.kit.com/webhooks/errors.
    * @see {@link https://developers.kit.com/api-reference/webhooks/list-webhook-endpoints}
    */
   public async list(

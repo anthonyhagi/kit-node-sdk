@@ -23,7 +23,8 @@ describe("public API errors", () => {
     { status: 400, prefix: "Unknown error", label: "Details: " },
     {
       status: 401,
-      prefix: "Authentication failed: Invalid or expired access token",
+      prefix:
+        "Authentication failed (401). The credentials may be invalid or expired, or the account's plan may not include this feature",
       label: "",
     },
     { status: 403, prefix: "Unknown error", label: "Details: " },
@@ -58,6 +59,57 @@ describe("public API errors", () => {
       expect(fetchMock.requests()).toHaveLength(1);
     }
   );
+
+  describe("webhook endpoint 401 plan hint", () => {
+    const hint =
+      "Webhook endpoints require a paid Kit plan; free plans receive 401 here, while the legacy kit.webhooks methods remain available. See https://developers.kit.com/webhooks/errors.";
+
+    it.each([
+      { name: "list", call: () => kit.webhookEndpoints.list() },
+      { name: "get", call: () => kit.webhookEndpoints.get(2) },
+      {
+        name: "listDeliveries",
+        call: () => kit.webhookEndpoints.listDeliveries(2),
+      },
+      {
+        name: "getDelivery",
+        call: () => kit.webhookEndpoints.getDelivery(2, 3),
+      },
+    ])(
+      "appends the plan hint to $name 401s, keeping status and details",
+      async ({ call }) => {
+        const details = { errors: ["The access token is invalid"] };
+        fetchMock.mockResponseOnce(JSON.stringify(details), { status: 401 });
+        const error = await call().catch((e: unknown) => e);
+        expect(error).toBeInstanceOf(ApiError);
+        if (!(error instanceof ApiError)) return;
+        expect(error.status).toBe(401);
+        expect(error.details).toEqual(details);
+        expect(error.message).toBe(
+          `Authentication failed (401). The credentials may be invalid or expired, or the account's plan may not include this feature. ${hint} Status: 401 - Errors: The access token is invalid`
+        );
+        expect(fetchMock.requests()).toHaveLength(1);
+      }
+    );
+
+    it("omits the hint for legacy webhooks and other resources", async () => {
+      for (const call of [
+        () => kit.webhooks.list(),
+        () => kit.accounts.getCurrentAccount(),
+      ]) {
+        fetchMock.mockResponseOnce("", { status: 401 });
+        const error = await call().catch((e: unknown) => e);
+        expect(error).toBeInstanceOf(ApiError);
+        expect((error as ApiError).message).not.toContain("paid Kit plan");
+      }
+    });
+
+    it("omits the hint for other 4xx webhook endpoint failures", async () => {
+      fetchMock.mockResponseOnce("", { status: 422 });
+      const error = await kit.webhookEndpoints.list().catch((e: unknown) => e);
+      expect((error as ApiError).message).not.toContain("paid Kit plan");
+    });
+  });
 
   it.each([null, false, 0, "error", ["error"]])(
     "preserves JSON details %j",

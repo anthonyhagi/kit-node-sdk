@@ -259,7 +259,7 @@ export class ApiClient {
             continue;
           }
 
-          return await this.handleError(resp);
+          return await this.handleError(resp, cleanedPath);
         }
 
         if (resp.status === 204) {
@@ -293,7 +293,7 @@ export class ApiClient {
     throw new Error("Request failed after all retry attempts");
   }
 
-  private async handleError(resp: Response): Promise<never> {
+  private async handleError(resp: Response, path: string): Promise<never> {
     let detailsString: string;
     let details: unknown;
 
@@ -324,7 +324,7 @@ export class ApiClient {
     switch (resp.status) {
       case 401:
         throw new ApiError(
-          `Authentication failed: Invalid or expired access token. Status: ${resp.status} - ${detailsString}`,
+          `Authentication failed (401). The credentials may be invalid or expired, or the account's plan may not include this feature.${webhookEndpointsPlanHint(path)} Status: ${resp.status} - ${detailsString}`,
           resp.status,
           details
         );
@@ -448,4 +448,15 @@ export class ApiClient {
   private getUserAgent(): string {
     return `${this.constructor.name}/JS`;
   }
+}
+
+/**
+ * Kit rejects webhook endpoint requests with 401 when the account's plan lacks
+ * webhook access, even if the credentials are valid.
+ * @see https://developers.kit.com/webhooks/errors
+ */
+function webhookEndpointsPlanHint(path: string): string {
+  return /^webhook_endpoints(?:[/?#]|$)/.test(path)
+    ? " Webhook endpoints require a paid Kit plan; free plans receive 401 here, while the legacy kit.webhooks methods remain available. See https://developers.kit.com/webhooks/errors."
+    : "";
 }

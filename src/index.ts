@@ -139,6 +139,7 @@ export class Kit extends ApiClient {
 
   /**
    * Webhook endpoints subscribing to multiple event types with signed deliveries.
+   * Requires a paid Kit plan; free plans receive 401 (use `webhooks` there).
    * @see {@link https://developers.kit.com/api-reference/webhooks/list-webhook-endpoints}
    */
   public readonly webhookEndpoints: WebhookEndpointsHandler;

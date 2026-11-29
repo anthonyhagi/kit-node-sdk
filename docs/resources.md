@@ -26,6 +26,13 @@ The SDK is structured to mirror the [Kit.com API v4](https://developers.kit.com/
 | **`kit.webhookEndpoints`** | Webhook endpoints with multiple events and signed deliveries       | `list()`, `get()`, `create()`, `update()`, `delete()`, `rotateSecret()`, `revokePreviousSecret()`, `listDeliveries()`, `getDelivery()` |
 | **`kit.webhooks`**         | HTTP callbacks for real-time notifications                         | `list()`, `create()`                                                                                                                   |
 
+> [!NOTE]
+> `kit.webhookEndpoints` requires a paid Kit plan. On the free plan, every
+> webhook endpoint request returns HTTP 401 even with a valid API key or access
+> token, and the SDK throws an `ApiError` with `status === 401`. The legacy
+> `kit.webhooks` methods remain available on the free plan. See
+> [Kit's webhook errors](https://developers.kit.com/webhooks/errors).
+
 See [Examples](examples.md) for subscriber, tag, form, and sequence operations.
 
 ## Email stats retention
@@ -546,11 +553,16 @@ await kit.webhooks.create({
 Field-created and field-deleted subscriptions need only their event name.
 The exported `WebhookEvent` type includes these events and retains support for
 future event names. Kit validates event configuration when creating the webhook.
-For new integrations, use `kit.webhookEndpoints`; these event names belong to
-the legacy webhook API.
+For new integrations on a paid Kit plan, use `kit.webhookEndpoints`; these
+event names belong to the legacy webhook API. On the free plan, webhook
+endpoints return 401, so use `kit.webhooks` there.
 See the [Kit API reference](https://developers.kit.com/api-reference/webhooks-legacy/create-a-webhook).
 
 ## Verifying webhook endpoint deliveries
+
+Signed webhook endpoints require a paid Kit plan; on the free plan, the
+`kit.webhookEndpoints` methods return 401 and the legacy `kit.webhooks` API
+remains available. See [Kit's webhook errors](https://developers.kit.com/webhooks/errors).
 
 Use the exported `verifyWebhookSignature()` before parsing or processing a
 webhook endpoint delivery. Pass the exact raw body, the `X-Kit-Signature` header,
